@@ -972,12 +972,20 @@ def halaman_hasil_worth():
             "Silakan lakukan pengecekan terlebih dahulu."
         )
 
-        if st.button(
+    if st.button(
             "💡 Kembali ke Worth to Buy",
             use_container_width=True,
         ):
             st.session_state.halaman = "worth"
             st.rerun()
+                st.write("")
+            
+    if st.button(
+        "🏠 Kembali ke Halaman Utama",
+        use_container_width=True,
+    ):
+        st.session_state.halaman = "home"
+        st.rerun()
 
         return
 
