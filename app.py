@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import json
@@ -296,44 +295,69 @@ def halaman_analisis():
     # UKURAN DAN RUANG
     # --------------------------------------------------------
 
-    st.subheader("📐 Ukuran & Ruang")
 
-    fitur_ruang = [
-        "land_size_m2",
-        "building_size_m2",
-        "bedrooms",
-        "bathrooms",
-        "floors",
-    ]
-
-    kolom = st.columns(2)
-
-    for i, f in enumerate(fitur_ruang):
-
-        if f not in MASUKAN:
-            continue
-
-        m = MASUKAN[f]
-
-        judul = (
-            f"{m['label']} ({m['satuan']})"
-            if m["satuan"]
-            else m["label"]
-        )
-
-        with kolom[i % 2]:
-            nilai[f] = st.number_input(
-                judul,
-                min_value=float(m["min"]),
-                max_value=float(m["maks"]),
-                value=float(m["awal"]),
-                step=max((float(m["maks"]) - float(m["min"])) / 100, 0.001),
-                format="%.2f",
-                help=(
-                    f"Rentang data pelatihan: "
-                    f"{m['min']:,.2f} - {m['maks']:,.2f}"
-                ),
+        st.subheader("📐 Ukuran & Ruang")
+        
+        fitur_ruang = [
+            "land_size_m2",
+            "building_size_m2",
+            "bedrooms",
+            "bathrooms",
+            "floors",
+        ]
+        
+        kolom = st.columns(2)
+        
+        for i, f in enumerate(fitur_ruang):
+        
+            if f not in MASUKAN:
+                continue
+        
+            m = MASUKAN[f]
+        
+            judul = (
+                f"{m['label']} ({m['satuan']})"
+                if m["satuan"]
+                else m["label"]
             )
+        
+            with kolom[i % 2]:
+        
+                # Jumlah kamar tidur, kamar mandi, dan lantai
+                # menggunakan bilangan bulat.
+                if f in ["bedrooms", "bathrooms", "floors"]:
+        
+                    nilai[f] = st.number_input(
+                        judul,
+                        min_value=int(m["min"]),
+                        max_value=int(m["maks"]),
+                        value=int(m["awal"]),
+                        step=1,
+                        format="%d",
+                        help=(
+                            f"Rentang data pelatihan: "
+                            f"{m['min']:,.0f} - {m['maks']:,.0f}"
+                        ),
+                    )
+        
+                else:
+        
+                    nilai[f] = st.number_input(
+                        judul,
+                        min_value=float(m["min"]),
+                        max_value=float(m["maks"]),
+                        value=float(m["awal"]),
+                        step=max(
+                            (float(m["maks"]) - float(m["min"])) / 100,
+                            0.001
+                        ),
+                        format="%.2f",
+                        help=(
+                            f"Rentang data pelatihan: "
+                            f"{m['min']:,.2f} - {m['maks']:,.2f}"
+                        ),
+                    )
+
 
     # --------------------------------------------------------
     # FASILITAS
