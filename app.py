@@ -978,7 +978,7 @@ def halaman_hasil_worth():
         ):
             st.session_state.halaman = "worth"
             st.rerun()
-                st.write("")
+            st.write("")
         return
 
     # --------------------------------------------------------
