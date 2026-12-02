@@ -1205,3 +1205,7 @@ elif st.session_state.halaman == "hasil":
 elif st.session_state.halaman == "worth":
 
     halaman_worth()
+
+elif st.session_state.halaman == "hasil_worth":
+
+    halaman_hasil_worth()
