@@ -50,7 +50,26 @@ NAMA = info["nama_segmen"]
 PROFIL = pd.DataFrame(info["profil_relatif"])
 MASUKAN = {m["kolom"]: m for m in info["masukan"]}
 
+# ============================================================
+# HITUNG CICILAN
+# ============================================================
+def hitung_cicilan(harga_rumah):
+    dp = harga_rumah * 0.20
+    pinjaman = harga_rumah - dp
 
+    bunga_tahunan = 0.08
+    bunga_bulanan = bunga_tahunan / 12
+    tenor_bulan = 15 * 12
+
+    cicilan = (
+        pinjaman
+        * bunga_bulanan
+        * (1 + bunga_bulanan) ** tenor_bulan
+        / ((1 + bunga_bulanan) ** tenor_bulan - 1)
+    )
+
+    return dp, pinjaman, cicilan
+    
 # ============================================================
 # SESSION STATE
 # ============================================================
