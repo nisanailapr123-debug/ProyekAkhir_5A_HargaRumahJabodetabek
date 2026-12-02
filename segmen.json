@@ -1,0 +1,176 @@
+{
+  "k": 2,
+  "silhouette": 0.3458,
+  "davies_bouldin": 1.273,
+  "ari_rata_rata": 0.999,
+  "jumlah_baris": 3553,
+  "jumlah_anggota": {
+    "0": 2410,
+    "1": 1143
+  },
+  "asal_keputusan": "Bagian 5 kelompok",
+  "himpunan_fitur": "B",
+  "versi_sklearn": "1.6.1",
+  "nama_segmen": {
+    "0": "Properti Ekonomis-Menengah",
+    "1": "Properti Premium"
+  },
+  "profil_relatif": {
+    "0": {
+      "price_in_rp": -0.56,
+      "long": 0.13,
+      "bedrooms": -0.44,
+      "bathrooms": -0.47,
+      "land_size_m2": -0.53,
+      "building_size_m2": -0.56,
+      "carports": -0.28,
+      "maid_bedrooms": -0.44,
+      "maid_bathrooms": -0.49,
+      "floors": -0.29,
+      "year_built": 0.23,
+      "garages": -0.23
+    },
+    "1": {
+      "price_in_rp": 1.18,
+      "long": -0.28,
+      "bedrooms": 0.92,
+      "bathrooms": 0.99,
+      "land_size_m2": 1.11,
+      "building_size_m2": 1.17,
+      "carports": 0.58,
+      "maid_bedrooms": 0.93,
+      "maid_bathrooms": 1.04,
+      "floors": 0.62,
+      "year_built": -0.49,
+      "garages": 0.48
+    }
+  },
+  "masukan": [
+    {
+      "kolom": "price_in_rp",
+      "label": "Harga rumah",
+      "satuan": "Rp",
+      "min": 42000000.0,
+      "maks": 7775000000.0,
+      "awal": 1500000000.0,
+      "rata": 2573830847.1714044,
+      "sd": 2378222908.7372804
+    },
+    {
+      "kolom": "long",
+      "label": "Koordinat bujur",
+      "satuan": "derajat",
+      "min": 106.40608825,
+      "maks": 107.15597265,
+      "awal": 106.7999535,
+      "rata": 106.78990918385873,
+      "sd": 0.1436925653579476
+    },
+    {
+      "kolom": "bedrooms",
+      "label": "Jumlah kamar tidur",
+      "satuan": "ruangan",
+      "min": 1.0,
+      "maks": 7.0,
+      "awal": 3.0,
+      "rata": 3.2043343653250775,
+      "sd": 1.088904582582965
+    },
+    {
+      "kolom": "bathrooms",
+      "label": "Jumlah kamar mandi",
+      "satuan": "ruangan",
+      "min": 1.0,
+      "maks": 4.5,
+      "awal": 2.0,
+      "rata": 2.4459611595834505,
+      "sd": 1.0699920727057426
+    },
+    {
+      "kolom": "land_size_m2",
+      "label": "Luas tanah",
+      "satuan": "m²",
+      "min": 12.0,
+      "maks": 367.5,
+      "awal": 108.0,
+      "rata": 148.5381367858148,
+      "sd": 100.29291290551183
+    },
+    {
+      "kolom": "building_size_m2",
+      "label": "Luas bangunan",
+      "satuan": "m²",
+      "min": 1.0,
+      "maks": 421.0,
+      "awal": 112.0,
+      "rata": 158.09653813678582,
+      "sd": 121.15409261553793
+    },
+    {
+      "kolom": "carports",
+      "label": "Kapasitas carport",
+      "satuan": "mobil",
+      "min": 0.0,
+      "maks": 3.5,
+      "awal": 1.0,
+      "rata": 1.1412890515057699,
+      "sd": 0.8371096132198443
+    },
+    {
+      "kolom": "maid_bedrooms",
+      "label": "Jumlah kamar tidur ART",
+      "satuan": "ruangan",
+      "min": 0.0,
+      "maks": 2.5,
+      "awal": 0.0,
+      "rata": 0.484097945398255,
+      "sd": 0.6301257234401294
+    },
+    {
+      "kolom": "maid_bathrooms",
+      "label": "Jumlah kamar mandi ART",
+      "satuan": "ruangan",
+      "min": 0.0,
+      "maks": 2.5,
+      "awal": 0.0,
+      "rata": 0.3677174218969885,
+      "sd": 0.5218554443634967
+    },
+    {
+      "kolom": "floors",
+      "label": "Jumlah lantai",
+      "satuan": "lantai",
+      "min": 1.0,
+      "maks": 3.5,
+      "awal": 2.0,
+      "rata": 1.7613284548269068,
+      "sd": 0.6246860764979499
+    },
+    {
+      "kolom": "year_built",
+      "label": "Tahun pembangunan",
+      "satuan": "tahun",
+      "min": 2019.5,
+      "maks": 2023.5,
+      "awal": 2021.0,
+      "rata": 2020.9504643962848,
+      "sd": 0.8979897678923593
+    },
+    {
+      "kolom": "garages",
+      "label": "Kapasitas garasi",
+      "satuan": "mobil",
+      "min": 0.0,
+      "maks": 2.5,
+      "awal": 0.0,
+      "rata": 0.6455108359133127,
+      "sd": 0.788299661532245
+    }
+  ],
+  "keterbatasan": "Model ini dibuat untuk latihan metode klastering, bukan untuk keputusan nyata. Keluarannya adalah nomor segmen berdasarkan kemiripan pola, bukan prediksi, bukan skor, dan bukan penilaian kelayakan.",
+  "tindakan_disarankan": {
+    "0": "Pertimbangkan properti pada kelompok ini jika memiliki anggaran terbatas. Bandingkan harga, luas bangunan, dan fasilitas sesuai kebutuhan.",
+    "1": "Pertimbangkan properti pada kelompok ini jika membutuhkan bangunan yang lebih luas dengan anggaran yang lebih besar. Perhatikan fasilitas dan kesesuaian harga dengan kebutuhan."
+  },
+  "nama_diisi_manual": true
+}
