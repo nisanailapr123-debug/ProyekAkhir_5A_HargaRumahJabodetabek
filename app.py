@@ -955,6 +955,237 @@ def halaman_worth():
 
         st.session_state.halaman = "hasil_worth"
         st.rerun()
+
+# ============================================================
+# HASIL WORTH TO BUY
+# ============================================================
+
+def halaman_hasil_worth():
+
+    st.title("Hasil Worth to Buy")
+
+    hasil = st.session_state.hasil_worth
+
+    if hasil is None:
+        st.warning(
+            "Hasil Worth to Buy belum tersedia. "
+            "Silakan lakukan pengecekan terlebih dahulu."
+        )
+
+        if st.button(
+            "💡 Kembali ke Worth to Buy",
+            use_container_width=True,
+        ):
+            st.session_state.halaman = "worth"
+            st.rerun()
+
+        return
+
+    # --------------------------------------------------------
+    # DATA HASIL
+    # --------------------------------------------------------
+
+    rekomendasi = hasil["rekomendasi"]
+    skor_akhir = hasil["skor_akhir"]
+
+    harga = hasil["harga"]
+    dp = hasil["dp"]
+    cicilan = hasil["cicilan"]
+
+    # --------------------------------------------------------
+    # HASIL UTAMA
+    # --------------------------------------------------------
+
+    if rekomendasi == "Worth to Buy":
+        st.success(
+            f"## 🟢 {rekomendasi}\n\n"
+            f"Properti ini secara simulasi memiliki "
+            f"kemampuan finansial yang relatif baik "
+            f"untuk dipertimbangkan."
+        )
+
+    elif rekomendasi == "Consider":
+        st.warning(
+            f"## 🟡 {rekomendasi}\n\n"
+            f"Properti ini masih dapat dipertimbangkan, "
+            f"tetapi terdapat beberapa aspek keuangan "
+            f"yang perlu diperhatikan."
+        )
+
+    else:
+        st.error(
+            f"## 🔴 {rekomendasi}\n\n"
+            f"Berdasarkan simulasi, kondisi finansial "
+            f"saat ini belum cukup mendukung pembelian "
+            f"properti tersebut."
+        )
+
+    st.write("")
+
+    # --------------------------------------------------------
+    # SKOR
+    # --------------------------------------------------------
+
+    st.subheader("📊 Skor Finansial")
+
+    st.metric(
+        "Skor Akhir",
+        f"{skor_akhir:.1f} / 100"
+    )
+
+    st.progress(
+        min(max(skor_akhir / 100, 0.0), 1.0)
+    )
+
+    st.divider()
+
+    # --------------------------------------------------------
+    # RINGKASAN PROPERTI
+    # --------------------------------------------------------
+
+    st.subheader("🏠 Ringkasan Properti")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric(
+            "Harga Properti",
+            f"Rp{harga:,.0f}"
+        )
+
+    with col2:
+        st.metric(
+            "DP 20%",
+            f"Rp{dp:,.0f}"
+        )
+
+    with col3:
+        st.metric(
+            "Cicilan / Bulan",
+            f"Rp{cicilan:,.0f}"
+        )
+
+    st.divider()
+
+    # --------------------------------------------------------
+    # DETAIL PENILAIAN
+    # --------------------------------------------------------
+
+    st.subheader("📋 Detail Penilaian")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        st.markdown("**Kemampuan Membayar Cicilan — 40%**")
+        st.write(
+            f"Skor: **{hasil['skor_cicilan']}/100**"
+        )
+
+        st.progress(
+            hasil["skor_cicilan"] / 100
+        )
+
+        st.markdown("**Rasio Pengeluaran — 25%**")
+        st.write(
+            f"Skor: **{hasil['skor_pengeluaran']}/100**"
+        )
+
+        st.progress(
+            hasil["skor_pengeluaran"] / 100
+        )
+
+    with col2:
+
+        st.markdown("**Kesiapan Tabungan — 25%**")
+        st.write(
+            f"Skor: **{hasil['skor_tabungan']}/100**"
+        )
+
+        st.progress(
+            hasil["skor_tabungan"] / 100
+        )
+
+        st.markdown("**Tanggungan Keluarga — 10%**")
+        st.write(
+            f"Skor: **{hasil['skor_tanggungan']}/100**"
+        )
+
+        st.progress(
+            hasil["skor_tanggungan"] / 100
+        )
+
+    st.divider()
+
+    # --------------------------------------------------------
+    # INFORMASI
+    # --------------------------------------------------------
+
+    st.subheader("💡 Interpretasi")
+
+    if rekomendasi == "Worth to Buy":
+
+        st.write(
+            "Skor menunjukkan bahwa kondisi finansial "
+            "Anda relatif mendukung pembelian properti "
+            "berdasarkan parameter simulasi yang digunakan."
+        )
+
+    elif rekomendasi == "Consider":
+
+        st.write(
+            "Skor menunjukkan bahwa properti masih dapat "
+            "dipertimbangkan, tetapi sebaiknya perhatikan "
+            "kembali kemampuan membayar cicilan, "
+            "pengeluaran, dan kesiapan tabungan."
+        )
+
+    else:
+
+        st.write(
+            "Skor menunjukkan bahwa kondisi finansial "
+            "belum cukup mendukung pembelian properti "
+            "berdasarkan parameter simulasi yang digunakan."
+        )
+
+    # --------------------------------------------------------
+    # DISCLAIMER
+    # --------------------------------------------------------
+
+    st.info(
+        "ℹ️ **Catatan:** Hasil ini merupakan simulasi "
+        "akademik berdasarkan parameter yang digunakan "
+        "dalam proyek. Hasil bukan merupakan keputusan "
+        "kredit maupun nasihat keuangan."
+    )
+
+    st.divider()
+
+    # --------------------------------------------------------
+    # NAVIGASI
+    # --------------------------------------------------------
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        if st.button(
+            "🔄 Hitung Ulang",
+            use_container_width=True,
+        ):
+            st.session_state.halaman = "worth"
+            st.rerun()
+
+    with col2:
+        if st.button(
+            "🏠 Analisis Properti Lain",
+            use_container_width=True,
+        ):
+            st.session_state.hasil_klaster = None
+            st.session_state.nilai_properti = None
+            st.session_state.hasil_worth = None
+            st.session_state.data_finansial = None
+            st.session_state.halaman = "analisis"
+            st.rerun()
 # ============================================================
 # NAVIGASI SEDERHANA
 # ============================================================
