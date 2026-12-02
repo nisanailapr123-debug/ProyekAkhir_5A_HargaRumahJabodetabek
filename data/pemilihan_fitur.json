@@ -1,0 +1,111 @@
+{
+  "k_terpilih": 2,
+  "asal_k": "2 dari 3 kriteria menunjuk k ini",
+  "himpunan_A": {
+    "fitur": [
+      "price_in_rp",
+      "lat",
+      "long",
+      "bedrooms",
+      "bathrooms",
+      "land_size_m2",
+      "building_size_m2",
+      "carports",
+      "maid_bedrooms",
+      "maid_bathrooms",
+      "floors",
+      "building_age",
+      "year_built",
+      "garages"
+    ],
+    "silhouette": 0.3144,
+    "davies_bouldin": 1.3931,
+    "inertia": 34011.79
+  },
+  "himpunan_B": {
+    "fitur": [
+      "price_in_rp",
+      "long",
+      "bedrooms",
+      "bathrooms",
+      "land_size_m2",
+      "building_size_m2",
+      "carports",
+      "maid_bedrooms",
+      "maid_bathrooms",
+      "floors",
+      "year_built",
+      "garages"
+    ],
+    "silhouette": 0.3458,
+    "davies_bouldin": 1.273,
+    "inertia": 27424.49
+  },
+  "dibuang_kembar": [
+    "building_age"
+  ],
+  "dibuang_datar": [
+    "lat"
+  ],
+  "himpunan_terpilih": "B",
+  "fitur_terpilih": [
+    "price_in_rp",
+    "long",
+    "bedrooms",
+    "bathrooms",
+    "land_size_m2",
+    "building_size_m2",
+    "carports",
+    "maid_bedrooms",
+    "maid_bathrooms",
+    "floors",
+    "year_built",
+    "garages"
+  ],
+  "metrik_utama": {
+    "silhouette": 0.3458
+  },
+  "metrik_pendukung": {
+    "inertia": 27424.49,
+    "davies_bouldin": 1.273
+  },
+  "catatan": "Membuang fitur yang tidak membedakan klaster menaikkan mutu pemisahan. Fitur semacam itu hanya menambah dimensi tanpa menambah informasi, sehingga melemahkan perhitungan jarak.",
+  "jumlah_anggota": {
+    "0": 2410,
+    "1": 1143
+  },
+  "profil_relatif": {
+    "0": {
+      "price_in_rp": -0.56,
+      "long": 0.13,
+      "bedrooms": -0.44,
+      "bathrooms": -0.47,
+      "land_size_m2": -0.53,
+      "building_size_m2": -0.56,
+      "carports": -0.28,
+      "maid_bedrooms": -0.44,
+      "maid_bathrooms": -0.49,
+      "floors": -0.29,
+      "year_built": 0.23,
+      "garages": -0.23
+    },
+    "1": {
+      "price_in_rp": 1.18,
+      "long": -0.28,
+      "bedrooms": 0.92,
+      "bathrooms": 0.99,
+      "land_size_m2": 1.11,
+      "building_size_m2": 1.17,
+      "carports": 0.58,
+      "maid_bedrooms": 0.93,
+      "maid_bathrooms": 1.04,
+      "floors": 0.62,
+      "year_built": -0.49,
+      "garages": 0.48
+    }
+  },
+  "nama_otomatis": {
+    "0": "price_in_rp rendah, building_size_m2 rendah",
+    "1": "price_in_rp tinggi, building_size_m2 tinggi"
+  }
+}

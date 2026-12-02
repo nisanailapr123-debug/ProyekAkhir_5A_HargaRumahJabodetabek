@@ -1,0 +1,9 @@
+{
+  "k_kelompok": 2,
+  "alasan": "2 dari 3 kriteria menunjuk k ini",
+  "k_tiap_varian": {
+    "1": 5,
+    "2": 2,
+    "3": 2
+  }
+}

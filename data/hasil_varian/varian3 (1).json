@@ -1,0 +1,100 @@
+{
+  "varian": 3,
+  "nama": "Penentuan k dengan Davies-Bouldin Index",
+  "kriteria": "Davies-Bouldin Index terendah",
+  "pemeriksa_silang": "Calinski-Harabasz Index tertinggi",
+  "fitur_dipakai": [
+    "price_in_rp",
+    "lat",
+    "long",
+    "bedrooms",
+    "bathrooms",
+    "land_size_m2",
+    "building_size_m2",
+    "carports",
+    "maid_bedrooms",
+    "maid_bathrooms",
+    "floors",
+    "building_age",
+    "year_built",
+    "garages"
+  ],
+  "k_terpilih": 2,
+  "k_menurut_calinski_harabasz": 2,
+  "kedua_indeks_sepakat": true,
+  "tafsiran": "pemisahan sedang, masih dapat dipertanggungjawabkan",
+  "catatan": "Kedua indeks sepakat pada k=2, sehingga pilihan ini berdiri di atas dua perhitungan yang saling menguatkan.",
+  "metrik_utama": {
+    "davies_bouldin": 1.3931
+  },
+  "metrik_pendukung": {
+    "calinski_harabasz": 1642.3,
+    "silhouette": 0.3144,
+    "inertia": 34011.79
+  },
+  "tabel_k": [
+    {
+      "k": 2,
+      "inertia": 34011.7886,
+      "silhouette": 0.3144,
+      "davies_bouldin": 1.3931,
+      "calinski_harabasz": 1642.3124
+    },
+    {
+      "k": 3,
+      "inertia": 30219.6863,
+      "silhouette": 0.1973,
+      "davies_bouldin": 1.8713,
+      "calinski_harabasz": 1146.6751
+    },
+    {
+      "k": 4,
+      "inertia": 27742.4771,
+      "silhouette": 0.1939,
+      "davies_bouldin": 1.779,
+      "calinski_harabasz": 938.1078
+    },
+    {
+      "k": 5,
+      "inertia": 25984.5638,
+      "silhouette": 0.1469,
+      "davies_bouldin": 1.8656,
+      "calinski_harabasz": 810.9755
+    },
+    {
+      "k": 6,
+      "inertia": 24719.8555,
+      "silhouette": 0.1501,
+      "davies_bouldin": 1.8921,
+      "calinski_harabasz": 718.075
+    },
+    {
+      "k": 7,
+      "inertia": 23700.6895,
+      "silhouette": 0.1563,
+      "davies_bouldin": 1.9423,
+      "calinski_harabasz": 649.3657
+    },
+    {
+      "k": 8,
+      "inertia": 22711.232,
+      "silhouette": 0.1543,
+      "davies_bouldin": 1.9234,
+      "calinski_harabasz": 602.7482
+    },
+    {
+      "k": 9,
+      "inertia": 21880.1029,
+      "silhouette": 0.1573,
+      "davies_bouldin": 1.8482,
+      "calinski_harabasz": 564.1116
+    },
+    {
+      "k": 10,
+      "inertia": 21133.4402,
+      "silhouette": 0.1574,
+      "davies_bouldin": 1.8641,
+      "calinski_harabasz": 532.9107
+    }
+  ]
+}
