@@ -140,8 +140,6 @@ st.page_link(
     icon="🏠"
 )
 
-):
-    st.switch_page("pages/1_Analisis_Properti.py")
 
 
 # =========================================================
