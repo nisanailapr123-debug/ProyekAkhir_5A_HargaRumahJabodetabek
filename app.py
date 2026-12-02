@@ -700,11 +700,80 @@ def halaman_worth():
 
     st.divider()
 
+    # --------------------------------------------------------
+    # DATA PROPERTI
+    # --------------------------------------------------------
+
+    if st.session_state.nilai_properti is None:
+        st.warning(
+            "Data properti belum tersedia. "
+            "Silakan lakukan analisis properti terlebih dahulu."
+        )
+        return
+
+    harga_rumah = float(
+        st.session_state.nilai_properti["price_in_rp"]
+    )
+
+    # --------------------------------------------------------
+    # SIMULASI KPR
+    # --------------------------------------------------------
+
+    dp = harga_rumah * 0.20
+    pinjaman = harga_rumah * 0.80
+
+    bunga_tahunan = 0.08
+    bunga_bulanan = bunga_tahunan / 12
+    tenor_bulan = 15 * 12
+
+    cicilan = (
+        pinjaman
+        * bunga_bulanan
+        * (1 + bunga_bulanan) ** tenor_bulan
+        / (
+            (1 + bunga_bulanan) ** tenor_bulan - 1
+        )
+    )
+
+    st.subheader("🏠 Simulasi Properti")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric(
+            "Harga Properti",
+            f"Rp{harga_rumah:,.0f}"
+        )
+
+    with col2:
+        st.metric(
+            "DP 20%",
+            f"Rp{dp:,.0f}"
+        )
+
+    with col3:
+        st.metric(
+            "Estimasi Cicilan",
+            f"Rp{cicilan:,.0f}/bulan"
+        )
+
+    st.caption(
+        "Simulasi: DP 20% • Bunga 8% per tahun • "
+        "Tenor 15 tahun"
+    )
+
+    st.divider()
+
+    # --------------------------------------------------------
+    # KONDISI KEUANGAN
+    # --------------------------------------------------------
+
     st.subheader("💰 Kondisi Keuangan")
 
     col1, col2 = st.columns(2)
 
     with col1:
+
         penghasilan = st.number_input(
             "Penghasilan Bulanan (Rp)",
             min_value=0.0,
@@ -722,6 +791,7 @@ def halaman_worth():
         )
 
     with col2:
+
         tabungan = st.number_input(
             "Tabungan (Rp)",
             min_value=0.0,
@@ -740,14 +810,128 @@ def halaman_worth():
 
     st.write("")
 
+    # --------------------------------------------------------
+    # HITUNG WORTH TO BUY
+    # --------------------------------------------------------
+
     if st.button(
         "💡 Cek Worth to Buy",
         use_container_width=True,
     ):
 
         if penghasilan <= 0:
-            st.error("Penghasilan bulanan harus lebih dari Rp0.")
+            st.error(
+                "Penghasilan bulanan harus lebih dari Rp0."
+            )
             return
+
+        if pengeluaran > penghasilan:
+            st.error(
+                "Pengeluaran bulanan tidak boleh lebih besar "
+                "dari penghasilan."
+            )
+            return
+
+        # ====================================================
+        # 1. KEMAMPUAN MEMBAYAR CICILAN — BOBOT 40%
+        # ====================================================
+
+        sisa_penghasilan = penghasilan - pengeluaran
+
+        if sisa_penghasilan <= 0:
+            rasio_cicilan = 1
+        else:
+            rasio_cicilan = cicilan / sisa_penghasilan
+
+        if rasio_cicilan <= 0.30:
+            skor_cicilan = 100
+        elif rasio_cicilan <= 0.40:
+            skor_cicilan = 85
+        elif rasio_cicilan <= 0.50:
+            skor_cicilan = 70
+        elif rasio_cicilan <= 0.60:
+            skor_cicilan = 50
+        else:
+            skor_cicilan = 25
+
+        # ====================================================
+        # 2. RASIO PENGELUARAN — BOBOT 25%
+        # ====================================================
+
+        rasio_pengeluaran = (
+            pengeluaran / penghasilan
+        )
+
+        if rasio_pengeluaran <= 0.30:
+            skor_pengeluaran = 100
+        elif rasio_pengeluaran <= 0.40:
+            skor_pengeluaran = 90
+        elif rasio_pengeluaran <= 0.50:
+            skor_pengeluaran = 75
+        elif rasio_pengeluaran <= 0.60:
+            skor_pengeluaran = 50
+        else:
+            skor_pengeluaran = 25
+
+        # ====================================================
+        # 3. KESIAPAN TABUNGAN — BOBOT 25%
+        # ====================================================
+
+        rasio_tabungan = (
+            tabungan / dp
+            if dp > 0
+            else 0
+        )
+
+        if rasio_tabungan >= 1.00:
+            skor_tabungan = 100
+        elif rasio_tabungan >= 0.75:
+            skor_tabungan = 85
+        elif rasio_tabungan >= 0.50:
+            skor_tabungan = 70
+        elif rasio_tabungan >= 0.25:
+            skor_tabungan = 50
+        else:
+            skor_tabungan = 25
+
+        # ====================================================
+        # 4. TANGGUNGAN KELUARGA — BOBOT 10%
+        # ====================================================
+
+        if tanggungan <= 1:
+            skor_tanggungan = 100
+        elif tanggungan <= 3:
+            skor_tanggungan = 75
+        elif tanggungan <= 5:
+            skor_tanggungan = 50
+        else:
+            skor_tanggungan = 25
+
+        # ====================================================
+        # TOTAL SKOR
+        # ====================================================
+
+        skor_akhir = (
+            (skor_cicilan * 0.40)
+            + (skor_pengeluaran * 0.25)
+            + (skor_tabungan * 0.25)
+            + (skor_tanggungan * 0.10)
+        )
+
+        # ====================================================
+        # REKOMENDASI
+        # ====================================================
+
+        if skor_akhir >= 75:
+            rekomendasi = "Worth to Buy"
+        elif skor_akhir >= 50:
+            rekomendasi = "Consider"
+        else:
+            rekomendasi = "Not Recommended"
+
+        # ====================================================
+        # SIMPAN HASIL
+        # ====================================================
 
         st.session_state.data_finansial = {
             "penghasilan": penghasilan,
@@ -756,9 +940,21 @@ def halaman_worth():
             "tanggungan": tanggungan,
         }
 
+        st.session_state.hasil_worth = {
+            "harga": harga_rumah,
+            "dp": dp,
+            "pinjaman": pinjaman,
+            "cicilan": cicilan,
+            "skor_cicilan": skor_cicilan,
+            "skor_pengeluaran": skor_pengeluaran,
+            "skor_tabungan": skor_tabungan,
+            "skor_tanggungan": skor_tanggungan,
+            "skor_akhir": skor_akhir,
+            "rekomendasi": rekomendasi,
+        }
+
         st.session_state.halaman = "hasil_worth"
         st.rerun()
-
 # ============================================================
 # NAVIGASI SEDERHANA
 # ============================================================
