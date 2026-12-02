@@ -1,4 +1,4 @@
-```python
+
 from __future__ import annotations
 
 import json
@@ -634,4 +634,4 @@ elif st.session_state.halaman == "analisis":
 elif st.session_state.halaman == "hasil":
 
     halaman_hasil()
-```
+
