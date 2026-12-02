@@ -82,6 +82,9 @@ if "hasil_klaster" not in st.session_state:
 
 if "nilai_properti" not in st.session_state:
     st.session_state.nilai_properti = None
+    
+if "hasil_worth" not in st.session_state:
+    st.session_state.hasil_worth = None
 
 
 # ============================================================
