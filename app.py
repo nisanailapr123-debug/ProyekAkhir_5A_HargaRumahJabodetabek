@@ -134,9 +134,12 @@ st.write(
     "Buka halaman Analisis Properti dan lengkapi seluruh data yang tersedia."
 )
 
-if st.button(
-    "Mulai Analisis Properti",
-    use_container_width=True
+st.page_link(
+    "pages/1_Analisis_Properti.py",
+    label="Mulai Analisis Properti",
+    icon="🏠"
+)
+
 ):
     st.switch_page("pages/1_Analisis_Properti.py")
 
