@@ -690,7 +690,80 @@ def halaman_hasil():
         st.session_state.halaman = "analisis"
 
         st.rerun()
+        
+# ============================================================
+# WORTH TO BUY
+# ============================================================
 
+def halaman_worth():
+
+    st.title("Cek Worth to Buy")
+
+    st.write(
+        "Masukkan kondisi keuangan Anda untuk melihat "
+        "kemampuan finansial terhadap properti yang dianalisis."
+    )
+
+    st.divider()
+
+    st.subheader("💰 Kondisi Keuangan")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        penghasilan = st.number_input(
+            "Penghasilan Bulanan (Rp)",
+            min_value=0.0,
+            value=0.0,
+            step=100000.0,
+            format="%.0f",
+        )
+
+        pengeluaran = st.number_input(
+            "Pengeluaran Bulanan (Rp)",
+            min_value=0.0,
+            value=0.0,
+            step=100000.0,
+            format="%.0f",
+        )
+
+    with col2:
+        tabungan = st.number_input(
+            "Tabungan (Rp)",
+            min_value=0.0,
+            value=0.0,
+            step=100000.0,
+            format="%.0f",
+        )
+
+        tanggungan = st.number_input(
+            "Jumlah Tanggungan Keluarga",
+            min_value=0,
+            value=0,
+            step=1,
+            format="%d",
+        )
+
+    st.write("")
+
+    if st.button(
+        "💡 Cek Worth to Buy",
+        use_container_width=True,
+    ):
+
+        if penghasilan <= 0:
+            st.error("Penghasilan bulanan harus lebih dari Rp0.")
+            return
+
+        st.session_state.data_finansial = {
+            "penghasilan": penghasilan,
+            "pengeluaran": pengeluaran,
+            "tabungan": tabungan,
+            "tanggungan": tanggungan,
+        }
+
+        st.session_state.halaman = "hasil_worth"
+        st.rerun()
 
 # ============================================================
 # NAVIGASI SEDERHANA
