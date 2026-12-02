@@ -781,3 +781,6 @@ elif st.session_state.halaman == "hasil":
 
     halaman_hasil()
 
+elif st.session_state.halaman == "worth":
+
+    halaman_worth()
