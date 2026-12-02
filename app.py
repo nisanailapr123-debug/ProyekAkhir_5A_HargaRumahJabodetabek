@@ -681,7 +681,7 @@ def halaman_hasil():
             info["k"],
         )
 
-   st.write("")
+    st.write("")
     if st.button("💡 Cek Worth to Buy", use_container_width=True):
         st.session_state.halaman = "worth"
         st.rerun()
