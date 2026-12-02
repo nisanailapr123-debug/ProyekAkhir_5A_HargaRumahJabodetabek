@@ -284,35 +284,29 @@ def halaman_analisis():
     # HARGA
     # --------------------------------------------------------
 
-    st.subheader("💰 Harga Properti")
+     st.subheader("💰 Harga Properti")
 
-    harga = st.columns(1)
+harga = st.columns(1)
 
-    with harga[0]:
-        f = "price_in_rp"
+with harga[0]:
+    f = "price_in_rp"
 
-        if f in MASUKAN:
-            m = MASUKAN[f]
+    if f in MASUKAN:
+        m = MASUKAN[f]
 
-            judul = (
-                f"{m['label']} ({m['satuan']})"
-                if m["satuan"]
-                else m["label"]
-            )
-
-            nilai[f] = st.number_input(
-                judul,
-                min_value=float(m["min"]),
-                max_value=float(m["maks"]),
-                value=float(m["awal"]),
-                step=max((float(m["maks"]) - float(m["min"])) / 100, 0.001),
-                format="%.2f",
-                help=(
-                    f"Rentang data pelatihan: "
-                    f"{m['min']:,.2f} - {m['maks']:,.2f}"
-                ),
-            )
-
+        nilai[f] = st.number_input(
+            "Harga Properti (Rp)",
+            min_value=float(m["min"]),
+            max_value=float(m["maks"]),
+            value=float(m["awal"]),
+            step=10000000.0,
+            format="%.0f",
+            help=(
+                f"Masukkan harga properti dalam Rupiah. "
+                f"Rentang data pelatihan: "
+                f"Rp{m['min']:,.0f} - Rp{m['maks']:,.0f}"
+            ),
+        )
     # --------------------------------------------------------
     # UKURAN DAN RUANG
     # --------------------------------------------------------
