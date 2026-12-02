@@ -48,3 +48,115 @@ TINDAKAN = info.get('tindakan_disarankan', {})
 PROFIL = pd.DataFrame(info['profil_relatif'])      # baris fitur, kolom klaster
 MASUKAN = {m['kolom']: m for m in info['masukan']}
 
+"""
+app.py
+Aplikasi Analisis Properti Jabodetabek
+"""
+
+import streamlit as st
+
+
+# =========================================================
+# KONFIGURASI HALAMAN
+# =========================================================
+
+st.set_page_config(
+    page_title="Analisis Properti Jabodetabek",
+    page_icon="🏠",
+    layout="wide"
+)
+
+
+# =========================================================
+# HEADER
+# =========================================================
+
+st.title("Analisis Properti Jabodetabek")
+
+st.write(
+    "Platform analisis properti berbasis K-Means untuk membantu "
+    "mengidentifikasi segmen properti berdasarkan karakteristik rumah."
+)
+
+
+# =========================================================
+# HERO
+# =========================================================
+
+st.markdown(
+    """
+    ## Kenali Karakteristik Properti Anda
+
+    Masukkan informasi properti yang ingin dianalisis untuk mengetahui
+    segmen properti berdasarkan karakteristik rumah di wilayah Jabodetabek.
+    """
+)
+
+
+# =========================================================
+# INFORMASI FITUR
+# =========================================================
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.subheader("🏠 Analisis Properti")
+    st.write(
+        "Masukkan karakteristik rumah seperti harga, luas tanah, "
+        "luas bangunan, kamar, dan fasilitas."
+    )
+
+with col2:
+    st.subheader("📊 Segmentasi K-Means")
+    st.write(
+        "Sistem menentukan segmen properti berdasarkan model "
+        "K-Means yang telah dilatih."
+    )
+
+with col3:
+    st.subheader("💡 Insight Properti")
+    st.write(
+        "Dapatkan informasi mengenai karakteristik segmen "
+        "properti yang sesuai dengan data Anda."
+    )
+
+
+# =========================================================
+# AJAKAN ANALISIS
+# =========================================================
+
+st.divider()
+
+st.subheader("Mulai Analisis")
+
+st.write(
+    "Siap mengetahui segmen properti Anda? "
+    "Buka halaman Analisis Properti dan lengkapi seluruh data yang tersedia."
+)
+
+if st.button(
+    "Mulai Analisis Properti",
+    use_container_width=True
+):
+    st.switch_page("pages/1_Analisis_Properti.py")
+
+
+# =========================================================
+# INFORMASI METODE
+# =========================================================
+
+st.divider()
+
+with st.expander("Tentang metode analisis"):
+
+    st.write(
+        "Aplikasi ini menggunakan metode K-Means untuk mengelompokkan "
+        "properti berdasarkan kemiripan karakteristiknya."
+    )
+
+    st.write(
+        "Model yang digunakan merupakan model yang telah dilatih "
+        "sebelumnya. Aplikasi tidak melakukan pelatihan ulang ketika "
+        "pengguna melakukan analisis."
+    )
+
