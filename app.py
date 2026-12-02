@@ -60,7 +60,7 @@ st.sidebar.caption(
     f"scikit-learn {info.get('versi_sklearn', '-')}."
 )
 
-st.title('Segmentasi Pelanggan Kartu Kredit')
+st.title('Analisis Properti Jabodetabek')
 st.write(
     'Isi pola pemakaian kartu untuk **satu** pelanggan. Aplikasi akan '
     'menunjukkan segmen mana yang paling mirip dengan pola itu, ciri khas '
