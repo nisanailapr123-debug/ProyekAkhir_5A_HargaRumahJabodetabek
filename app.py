@@ -683,13 +683,19 @@ def halaman_hasil():
 
     st.write("")
 
-    if st.button("🔄 Analisis Properti Lain"):
+   if st.button("💡 Cek Worth to Buy", use_container_width=True):
 
-        st.session_state.hasil_klaster = None
-        st.session_state.nilai_properti = None
-        st.session_state.halaman = "analisis"
+    st.session_state.halaman = "worth"
+    st.rerun()
 
-        st.rerun()
+
+if st.button("🔄 Analisis Properti Lain"):
+
+    st.session_state.hasil_klaster = None
+    st.session_state.nilai_properti = None
+    st.session_state.halaman = "analisis"
+
+    st.rerun()
         
 # ============================================================
 # WORTH TO BUY
