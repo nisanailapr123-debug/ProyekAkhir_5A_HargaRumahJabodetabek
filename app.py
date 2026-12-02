@@ -1,18 +1,4 @@
-"""
-app.py  --  Aplikasi web segmentasi pelanggan (Tahap 3)
----------------------------------------------------------
-Menjalankan di komputer sendiri:
-    pip install -r requirements.txt
-    streamlit run app.py
-
-Tiga aturan aplikasi yang dipatuhi berkas ini:
-  1. Satu kasus, bukan satu berkas. Pengguna mengisi nilai untuk satu baris
-     data, lalu menerima satu jawaban. Tidak ada unggahan CSV.
-  2. Memberi informasi yang belum diketahui pengguna: segmen mana yang paling
-     mirip dengan polanya, dan apa ciri segmen itu.
-  3. Memakai scaler yang disimpan, dengan transform. Model tidak dilatih
-     ulang di dalam aplikasi.
-"""
+```python
 from __future__ import annotations
 
 import json
@@ -21,143 +7,631 @@ import joblib
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title='Segmentasi Pelanggan K-Means', layout='wide')
 
-
-@st.cache_resource
-def muat():
-    model = joblib.load('model/model.pkl')
-    scaler = joblib.load('model/scaler.pkl')
-    fitur = joblib.load('model/fitur.pkl')
-    with open('model/segmen.json', encoding='utf-8') as f:
-        info = json.load(f)
-    return model, scaler, fitur, info
-
-
-try:
-    model, scaler, fitur, info = muat()
-except FileNotFoundError:
-    st.error('Berkas model belum ada. Jalankan dulu: '
-             'python tahap3_model_final.py')
-    st.stop()
-
-NAMA = info['nama_segmen']
-# Saran tindakan diisi di sel 6.3. Dipakai .get agar aplikasi tetap berjalan
-# pada segmen.json lama yang belum memuatnya.
-TINDAKAN = info.get('tindakan_disarankan', {})
-PROFIL = pd.DataFrame(info['profil_relatif'])      # baris fitur, kolom klaster
-MASUKAN = {m['kolom']: m for m in info['masukan']}
-
-"""
-app.py
-Aplikasi Analisis Properti Jabodetabek
-"""
-
-import streamlit as st
-
-
-# =========================================================
-# KONFIGURASI HALAMAN
-# =========================================================
+# ============================================================
+# KONFIGURASI
+# ============================================================
 
 st.set_page_config(
     page_title="Analisis Properti Jabodetabek",
     page_icon="🏠",
-    layout="wide"
+    layout="wide",
 )
 
 
-# =========================================================
-# HEADER
-# =========================================================
+# ============================================================
+# LOAD MODEL
+# ============================================================
 
-st.title("Analisis Properti Jabodetabek")
+@st.cache_resource
+def muat_model():
+    model = joblib.load("model/model.pkl")
+    scaler = joblib.load("model/scaler.pkl")
+    fitur = joblib.load("model/fitur.pkl")
 
-st.write(
-    "Platform analisis properti berbasis K-Means untuk membantu "
-    "mengidentifikasi segmen properti berdasarkan karakteristik rumah."
-)
+    with open("model/segmen.json", encoding="utf-8") as f:
+        info = json.load(f)
+
+    return model, scaler, fitur, info
 
 
-# =========================================================
-# HERO
-# =========================================================
+try:
+    model, scaler, fitur, info = muat_model()
+
+except FileNotFoundError:
+    st.error(
+        "Berkas model belum ditemukan. "
+        "Pastikan folder model berisi model.pkl, scaler.pkl, "
+        "fitur.pkl, dan segmen.json."
+    )
+    st.stop()
+
+
+NAMA = info["nama_segmen"]
+PROFIL = pd.DataFrame(info["profil_relatif"])
+MASUKAN = {m["kolom"]: m for m in info["masukan"]}
+
+
+# ============================================================
+# SESSION STATE
+# ============================================================
+
+if "halaman" not in st.session_state:
+    st.session_state.halaman = "home"
+
+if "hasil_klaster" not in st.session_state:
+    st.session_state.hasil_klaster = None
+
+if "nilai_properti" not in st.session_state:
+    st.session_state.nilai_properti = None
+
+
+# ============================================================
+# STYLE
+# ============================================================
 
 st.markdown(
     """
-    ## Kenali Karakteristik Properti Anda
+    <style>
+    .stApp {
+        background-color: #F8FAFC;
+    }
 
-    Masukkan informasi properti yang ingin dianalisis untuk mengetahui
-    segmen properti berdasarkan karakteristik rumah di wilayah Jabodetabek.
-    """
+    .hero {
+        padding: 50px 20px 35px 20px;
+        text-align: center;
+    }
+
+    .hero h1 {
+        color: #163B65;
+        font-size: 42px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .hero p {
+        color: #64748B;
+        font-size: 18px;
+        max-width: 750px;
+        margin: auto;
+    }
+
+    .info-card {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 14px;
+        padding: 24px;
+        min-height: 170px;
+    }
+
+    .info-card h3 {
+        color: #163B65;
+        margin-bottom: 10px;
+    }
+
+    .info-card p {
+        color: #64748B;
+        line-height: 1.6;
+    }
+
+    .result-card {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 16px;
+        padding: 28px;
+        margin: 15px 0;
+    }
+
+    .result-title {
+        color: #163B65;
+        font-size: 30px;
+        font-weight: 700;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
 
-# =========================================================
-# INFORMASI FITUR
-# =========================================================
+# ============================================================
+# HOME
+# ============================================================
 
-col1, col2, col3 = st.columns(3)
+def halaman_home():
 
-with col1:
-    st.subheader("🏠 Analisis Properti")
-    st.write(
-        "Masukkan karakteristik rumah seperti harga, luas tanah, "
-        "luas bangunan, kamar, dan fasilitas."
+    st.markdown(
+        """
+        <div class="hero">
+            <h1>Analisis Properti Jabodetabek</h1>
+            <p>
+                Kenali karakteristik properti berdasarkan segmentasi
+                K-Means dan temukan posisi properti Anda di antara
+                karakteristik rumah pada data Jabodetabek.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
-with col2:
-    st.subheader("📊 Segmentasi K-Means")
+    st.write("")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.markdown(
+            """
+            <div class="info-card">
+                <h3>🏠 Analisis Properti</h3>
+                <p>
+                    Masukkan karakteristik properti seperti harga,
+                    luas, jumlah kamar, lantai, dan fasilitas rumah.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with col2:
+        st.markdown(
+            """
+            <div class="info-card">
+                <h3>📊 Segmentasi K-Means</h3>
+                <p>
+                    Sistem menentukan segmen properti berdasarkan
+                    kemiripan karakteristik dengan model K-Means.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with col3:
+        st.markdown(
+            """
+            <div class="info-card">
+                <h3>💡 Insight Properti</h3>
+                <p>
+                    Lihat karakteristik utama dari segmen properti
+                    yang paling sesuai dengan data yang Anda masukkan.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    st.write("")
+    st.write("")
+
+    tengah = st.columns([1, 2, 1])[1]
+
+    with tengah:
+        if st.button(
+            "🚀 Mulai Analisis Properti",
+            use_container_width=True,
+        ):
+            st.session_state.halaman = "analisis"
+            st.rerun()
+
+    st.write("")
+    st.divider()
+
+    st.subheader("Tentang Analisis")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown(
+            """
+            **Metode yang digunakan**
+
+            Sistem menggunakan **K-Means Clustering** untuk
+            mengelompokkan properti berdasarkan karakteristik
+            yang digunakan pada model.
+            """
+        )
+
+    with col2:
+        st.markdown(
+            f"""
+            **Informasi model**
+
+            - Jumlah segmen: **{info["k"]}**
+            - Jumlah fitur: **{len(fitur)}**
+            - Silhouette Score: **{info["silhouette"]:.3f}**
+            """
+        )
+
+
+# ============================================================
+# ANALISIS PROPERTI
+# ============================================================
+
+def halaman_analisis():
+
+    st.title("Analisis Properti")
+
     st.write(
-        "Sistem menentukan segmen properti berdasarkan model "
-        "K-Means yang telah dilatih."
+        "Masukkan seluruh karakteristik properti untuk mengetahui "
+        "segmen yang paling sesuai berdasarkan model K-Means."
     )
 
-with col3:
-    st.subheader("💡 Insight Properti")
+    st.divider()
+
+    nilai = {}
+
+    # --------------------------------------------------------
+    # HARGA
+    # --------------------------------------------------------
+
+    st.subheader("💰 Harga Properti")
+
+    harga = st.columns(1)
+
+    with harga[0]:
+        f = "price_in_rp"
+
+        if f in MASUKAN:
+            m = MASUKAN[f]
+
+            judul = (
+                f"{m['label']} ({m['satuan']})"
+                if m["satuan"]
+                else m["label"]
+            )
+
+            nilai[f] = st.number_input(
+                judul,
+                min_value=float(m["min"]),
+                max_value=float(m["maks"]),
+                value=float(m["awal"]),
+                step=max((float(m["maks"]) - float(m["min"])) / 100, 0.001),
+                format="%.2f",
+                help=(
+                    f"Rentang data pelatihan: "
+                    f"{m['min']:,.2f} - {m['maks']:,.2f}"
+                ),
+            )
+
+    # --------------------------------------------------------
+    # UKURAN DAN RUANG
+    # --------------------------------------------------------
+
+    st.subheader("📐 Ukuran & Ruang")
+
+    fitur_ruang = [
+        "land_size_m2",
+        "building_size_m2",
+        "bedrooms",
+        "bathrooms",
+        "floors",
+    ]
+
+    kolom = st.columns(2)
+
+    for i, f in enumerate(fitur_ruang):
+
+        if f not in MASUKAN:
+            continue
+
+        m = MASUKAN[f]
+
+        judul = (
+            f"{m['label']} ({m['satuan']})"
+            if m["satuan"]
+            else m["label"]
+        )
+
+        with kolom[i % 2]:
+            nilai[f] = st.number_input(
+                judul,
+                min_value=float(m["min"]),
+                max_value=float(m["maks"]),
+                value=float(m["awal"]),
+                step=max((float(m["maks"]) - float(m["min"])) / 100, 0.001),
+                format="%.2f",
+                help=(
+                    f"Rentang data pelatihan: "
+                    f"{m['min']:,.2f} - {m['maks']:,.2f}"
+                ),
+            )
+
+    # --------------------------------------------------------
+    # FASILITAS
+    # --------------------------------------------------------
+
+    st.subheader("🚗 Fasilitas")
+
+    fitur_fasilitas = [
+        "carports",
+        "garages",
+        "maid_bedrooms",
+        "maid_bathrooms",
+    ]
+
+    kolom = st.columns(2)
+
+    for i, f in enumerate(fitur_fasilitas):
+
+        if f not in MASUKAN:
+            continue
+
+        m = MASUKAN[f]
+
+        judul = (
+            f"{m['label']} ({m['satuan']})"
+            if m["satuan"]
+            else m["label"]
+        )
+
+        with kolom[i % 2]:
+            nilai[f] = st.number_input(
+                judul,
+                min_value=float(m["min"]),
+                max_value=float(m["maks"]),
+                value=float(m["awal"]),
+                step=max((float(m["maks"]) - float(m["min"])) / 100, 0.001),
+                format="%.2f",
+                help=(
+                    f"Rentang data pelatihan: "
+                    f"{m['min']:,.2f} - {m['maks']:,.2f}"
+                ),
+            )
+
+    # --------------------------------------------------------
+    # INFORMASI PROPERTI
+    # --------------------------------------------------------
+
+    st.subheader("🏡 Informasi Properti")
+
+    fitur_info = [
+        "year_built",
+        "long",
+    ]
+
+    kolom = st.columns(2)
+
+    for i, f in enumerate(fitur_info):
+
+        if f not in MASUKAN:
+            continue
+
+        m = MASUKAN[f]
+
+        judul = (
+            f"{m['label']} ({m['satuan']})"
+            if m["satuan"]
+            else m["label"]
+        )
+
+        with kolom[i % 2]:
+            nilai[f] = st.number_input(
+                judul,
+                min_value=float(m["min"]),
+                max_value=float(m["maks"]),
+                value=float(m["awal"]),
+                step=max((float(m["maks"]) - float(m["min"])) / 100, 0.001),
+                format="%.2f",
+                help=(
+                    f"Rentang data pelatihan: "
+                    f"{m['min']:,.2f} - {m['maks']:,.2f}"
+                ),
+            )
+
+    st.write("")
+    st.divider()
+
+    kolom_tombol = st.columns([1, 2, 1])
+
+    with kolom_tombol[1]:
+
+        analisis = st.button(
+            "🔍 Analisis Properti",
+            use_container_width=True,
+        )
+
+    if analisis:
+
+        # Pastikan seluruh fitur model tersedia
+        fitur_belum_ada = [
+            f for f in fitur
+            if f not in nilai
+        ]
+
+        if fitur_belum_ada:
+            st.error(
+                "Masih ada fitur model yang belum diisi: "
+                + ", ".join(fitur_belum_ada)
+            )
+            return
+
+        # ----------------------------------------------------
+        # PREDIKSI
+        # ----------------------------------------------------
+
+        X = pd.DataFrame([nilai])[fitur]
+
+        X_skala = scaler.transform(X)
+
+        klaster = int(model.predict(X_skala)[0])
+
+        # Simpan hasil
+        st.session_state.hasil_klaster = klaster
+        st.session_state.nilai_properti = nilai
+
+        st.session_state.halaman = "hasil"
+
+        st.rerun()
+
+
+# ============================================================
+# HASIL SEGMENTASI
+# ============================================================
+
+def halaman_hasil():
+
+    klaster = st.session_state.hasil_klaster
+
+    if klaster is None:
+        st.session_state.halaman = "analisis"
+        st.rerun()
+
+    nama_segmen = NAMA[str(klaster)]
+
+    st.title("Hasil Analisis Properti")
+
     st.write(
-        "Dapatkan informasi mengenai karakteristik segmen "
-        "properti yang sesuai dengan data Anda."
+        "Berdasarkan karakteristik properti yang Anda masukkan, "
+        "model K-Means menempatkan properti Anda pada segmen berikut."
     )
 
+    st.write("")
 
-# =========================================================
-# AJAKAN ANALISIS
-# =========================================================
-
-st.divider()
-
-st.subheader("Mulai Analisis")
-
-st.write(
-    "Siap mengetahui segmen properti Anda? "
-    "Buka halaman Analisis Properti dan lengkapi seluruh data yang tersedia."
-)
-
-st.page_link(
-    "pages/1_Analisis_Properti.py",
-    label="Mulai Analisis Properti",
-    icon="🏠"
-)
-
-
-
-# =========================================================
-# INFORMASI METODE
-# =========================================================
-
-st.divider()
-
-with st.expander("Tentang metode analisis"):
-
-    st.write(
-        "Aplikasi ini menggunakan metode K-Means untuk mengelompokkan "
-        "properti berdasarkan kemiripan karakteristiknya."
+    st.markdown(
+        f"""
+        <div class="result-card">
+            <div class="result-title">
+                Segmen {klaster}
+            </div>
+            <h2>{nama_segmen}</h2>
+            <p>
+                Properti Anda memiliki karakteristik yang paling
+                mendekati profil segmen ini berdasarkan model K-Means.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
-    st.write(
-        "Model yang digunakan merupakan model yang telah dilatih "
-        "sebelumnya. Aplikasi tidak melakukan pelatihan ulang ketika "
-        "pengguna melakukan analisis."
-    )
+    st.divider()
 
+    kiri, kanan = st.columns(2)
+
+    # --------------------------------------------------------
+    # CIRI KHAS
+    # --------------------------------------------------------
+
+    with kiri:
+
+        st.subheader("📊 Ciri Khas Segmen")
+
+        st.caption(
+            "Nilai menunjukkan posisi relatif karakteristik segmen "
+            "terhadap rata-rata seluruh data."
+        )
+
+        ciri = (
+            PROFIL[str(klaster)]
+            .sort_values(key=abs, ascending=False)
+            .head(6)
+        )
+
+        tabel_ciri = pd.DataFrame(
+            {
+                "Ciri": [
+                    MASUKAN[f]["label"]
+                    for f in ciri.index
+                ],
+                "Simpangan": ciri.to_numpy().round(2),
+                "Arah": [
+                    "Di atas rata-rata" if v > 0
+                    else "Di bawah rata-rata"
+                    for v in ciri
+                ],
+            }
+        )
+
+        st.dataframe(
+            tabel_ciri,
+            hide_index=True,
+            use_container_width=True,
+        )
+
+    # --------------------------------------------------------
+    # DATA PROPERTI USER
+    # --------------------------------------------------------
+
+    with kanan:
+
+        st.subheader("🏠 Data Properti Anda")
+
+        nilai = st.session_state.nilai_properti
+
+        data_user = []
+
+        for f in fitur:
+
+            m = MASUKAN[f]
+
+            data_user.append(
+                {
+                    "Fitur": m["label"],
+                    "Nilai": nilai[f],
+                }
+            )
+
+        st.dataframe(
+            pd.DataFrame(data_user),
+            hide_index=True,
+            use_container_width=True,
+        )
+
+    st.write("")
+    st.divider()
+
+    # --------------------------------------------------------
+    # INFORMASI SEGMEN
+    # --------------------------------------------------------
+
+    st.subheader("📌 Posisi Segmen dalam Data")
+
+    jml = info["jumlah_anggota"][str(klaster)]
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric(
+            "Jumlah Properti",
+            f"{jml:,}",
+        )
+
+    with col2:
+        persentase = jml / info["jumlah_baris"] * 100
+
+        st.metric(
+            "Proporsi Data",
+            f"{persentase:.1f}%",
+        )
+
+    with col3:
+        st.metric(
+            "Jumlah Segmen",
+            info["k"],
+        )
+
+    st.write("")
+
+    if st.button("🔄 Analisis Properti Lain"):
+
+        st.session_state.hasil_klaster = None
+        st.session_state.nilai_properti = None
+        st.session_state.halaman = "analisis"
+
+        st.rerun()
+
+
+# ============================================================
+# NAVIGASI SEDERHANA
+# ============================================================
+
+if st.session_state.halaman == "home":
+
+    halaman_home()
+
+elif st.session_state.halaman == "analisis":
+
+    halaman_analisis()
+
+elif st.session_state.halaman == "hasil":
+
+    halaman_hasil()
+```
