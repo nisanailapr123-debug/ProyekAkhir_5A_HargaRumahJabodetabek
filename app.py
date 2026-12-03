@@ -444,131 +444,120 @@ def halaman_analisis():
                         ),
                     )
 
-    # --------------------------------------------------------
-    # INFORMASI PROPERTI
-    # --------------------------------------------------------
+# --------------------------------------------------------
+# INFORMASI PROPERTI
+# --------------------------------------------------------
 
-    st.subheader("🏡 Informasi Properti")
+st.subheader("🏡 Informasi Properti")
 
-    fitur_info = [
-        "year_built",
-        "long",
-    ]
+fitur_info = [
+    "year_built",
+    "long",
+]
 
-    kolom = st.columns(2)
+kolom = st.columns(2)
 
-    for i, f in enumerate(fitur_info):
+for i, f in enumerate(fitur_info):
 
-        if f not in MASUKAN:
-            continue
+    if f not in MASUKAN:
+        continue
 
-        m = MASUKAN[f]
+    m = MASUKAN[f]
 
-        judul = (
-            f"{m['label']} ({m['satuan']})"
-            if m["satuan"]
-            else m["label"]
-        )
+    judul = (
+        f"{m['label']} ({m['satuan']})"
+        if m["satuan"]
+        else m["label"]
+    )
 
-        with kolom[i % 2]:
+    with kolom[i % 2]:
 
-            # Tahun pembangunan menggunakan dropdown
-            if f == "year_built":
+        # ------------------------------------------------
+        # TAHUN PEMBANGUNAN
+        # Tidak dibatasi rentang data training
+        # ------------------------------------------------
 
-                tahun_min = int(m["min"])
-                tahun_maks = int(m["maks"])
-                tahun_awal = int(m["awal"])
+        if f == "year_built":
 
-                pilihan_tahun = list(
-                    range(
-                        tahun_maks,
-                        tahun_min - 1,
-                        -1
-                    )
-                )
-
-                nilai[f] = st.selectbox(
-                    "Tahun Pembangunan",
-                    options=pilihan_tahun,
-                    index=(
-                        pilihan_tahun.index(tahun_awal)
-                        if tahun_awal in pilihan_tahun
-                        else 0
-                    ),
-                    help=(
-                        f"Rentang data pelatihan: "
-                        f"{tahun_min} - {tahun_maks}"
-                    ),
-                )
-
-            # Longitude tetap menggunakan input angka
-            else:
-
-                nilai[f] = st.number_input(
-                    judul,
-                    min_value=float(m["min"]),
-                    max_value=float(m["maks"]),
-                    value=float(m["awal"]),
-                    step=max(
-                        (
-                            float(m["maks"])
-                            - float(m["min"])
-                        ) / 100,
-                        0.001
-                    ),
-                    format="%.2f",
-                    help=(
-                        f"Rentang data pelatihan: "
-                        f"{m['min']:,.2f} - {m['maks']:,.2f}"
-                    ),
-                )
-
-    st.write("")
-    st.divider()
-
-    kolom_tombol = st.columns([1, 2, 1])
-
-    with kolom_tombol[1]:
-
-        analisis = st.button(
-            "🔍 Analisis Properti",
-            use_container_width=True,
-        )
-
-    if analisis:
-
-        # Pastikan seluruh fitur model tersedia
-        fitur_belum_ada = [
-            f for f in fitur
-            if f not in nilai
-        ]
-
-        if fitur_belum_ada:
-
-            st.error(
-                "Masih ada fitur model yang belum diisi: "
-                + ", ".join(fitur_belum_ada)
+            nilai[f] = st.number_input(
+                "Tahun Pembangunan",
+                value=int(m["awal"]),
+                step=1,
+                format="%d",
+                help="Masukkan tahun pembangunan properti.",
             )
 
-            return
+        # ------------------------------------------------
+        # LONGITUDE
+        # Tetap mengikuti rentang data training
+        # ------------------------------------------------
 
-        # ----------------------------------------------------
-        # PREDIKSI
-        # ----------------------------------------------------
+        else:
 
-        X = pd.DataFrame([nilai])[fitur]
+            nilai[f] = st.number_input(
+                judul,
+                min_value=float(m["min"]),
+                max_value=float(m["maks"]),
+                value=float(m["awal"]),
+                step=max(
+                    (
+                        float(m["maks"])
+                        - float(m["min"])
+                    ) / 100,
+                    0.001
+                ),
+                format="%.2f",
+                help=(
+                    f"Rentang data pelatihan: "
+                    f"{m['min']:,.2f} - {m['maks']:,.2f}"
+                ),
+            )
 
-        X_skala = scaler.transform(X)
+st.write("")
+st.divider()
 
-        klaster = int(model.predict(X_skala)[0])
+kolom_tombol = st.columns([1, 2, 1])
 
-        # Simpan hasil
-        st.session_state.hasil_klaster = klaster
-        st.session_state.nilai_properti = nilai
+with kolom_tombol[1]:
 
-        st.session_state.halaman = "hasil"
+    analisis = st.button(
+        "🔍 Analisis Properti",
+        use_container_width=True,
+    )
 
-        st.rerun()
+if analisis:
+
+    fitur_belum_ada = [
+        f for f in fitur
+        if f not in nilai
+    ]
+
+    if fitur_belum_ada:
+
+        st.error(
+            "Masih ada fitur model yang belum diisi: "
+            + ", ".join(fitur_belum_ada)
+        )
+
+        return
+
+    # ----------------------------------------------------
+    # PREDIKSI
+    # ----------------------------------------------------
+
+    X = pd.DataFrame([nilai])[fitur]
+
+    X_skala = scaler.transform(X)
+
+    klaster = int(model.predict(X_skala)[0])
+
+    # Simpan hasil
+    st.session_state.hasil_klaster = klaster
+    st.session_state.nilai_properti = nilai
+
+    st.session_state.halaman = "hasil"
+
+    st.rerun()
 # ============================================================
 # HASIL SEGMENTASI
 # ============================================================
