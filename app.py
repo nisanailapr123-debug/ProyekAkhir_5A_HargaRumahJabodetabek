@@ -527,11 +527,6 @@ st.write("")
 st.divider()
 kolom_tombol = st.columns([1, 2, 1])
 
-   st.write("")
-st.divider()
-
-kolom_tombol = st.columns([1, 2, 1])
-
 with kolom_tombol[1]:
 
     analisis = st.button(
