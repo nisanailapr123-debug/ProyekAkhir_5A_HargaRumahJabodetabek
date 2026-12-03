@@ -525,8 +525,7 @@ for i, f in enumerate(fitur_info):
 
 st.write("")
 st.divider()
-
-    kolom_tombol = st.columns([1, 2, 1])
+kolom_tombol = st.columns([1, 2, 1])
 
     with kolom_tombol[1]:
 
