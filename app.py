@@ -443,7 +443,8 @@ def halaman_analisis():
                             f"{m['min']:,.2f} - {m['maks']:,.2f}"
                         ),
                     )
-# --------------------------------------------------------
+
+    # --------------------------------------------------------
     # INFORMASI PROPERTI
     # --------------------------------------------------------
 
@@ -456,74 +457,83 @@ def halaman_analisis():
 
     kolom = st.columns(2)
 
-    for i, f in enumerate(fitur_info):
+  for i, f in enumerate(fitur_info):
 
-        if f not in MASUKAN:
-            continue
+    if f not in MASUKAN:
+        continue
 
-        m = MASUKAN[f]
+    m = MASUKAN[f]
 
-        judul = (
-            f"{m['label']} ({m['satuan']})"
-            if m["satuan"]
-            else m["label"]
-        )
+    judul = (
+        f"{m['label']} ({m['satuan']})"
+        if m["satuan"]
+        else m["label"]
+    )
 
-        with kolom[i % 2]:
+    with kolom[i % 2]:
 
-            # Tahun pembangunan menggunakan dropdown
-            if f == "year_built":
-                tahun_min = int(m["min"])
-                tahun_maks = int(m["maks"])
-                tahun_awal = int(m["awal"])
-                pilihan_tahun = list(
-                    range(
-                        tahun_maks,
-                        tahun_min - 1,
-                        -1
-                    )
+        # ----------------------------------------------------
+        # TAHUN PEMBANGUNAN
+        # ----------------------------------------------------
+
+        if f == "year_built":
+
+            tahun_min = int(m["min"])
+            tahun_maks = int(m["maks"])
+            tahun_awal = int(m["awal"])
+
+            pilihan_tahun = list(
+                range(
+                    tahun_maks,
+                    tahun_min - 1,
+                    -1
                 )
+            )
 
-                nilai[f] = st.selectbox(
-                    "Tahun Pembangunan",
-                    options=pilihan_tahun,
-                    index=(
-                        pilihan_tahun.index(tahun_awal)
-                        if tahun_awal in pilihan_tahun
-                        else 0
-                    ),
-                    help=(
-                        f"Rentang data pelatihan: "
-                        f"{tahun_min} - {tahun_maks}"
-                    ),
-                )
+            nilai[f] = st.selectbox(
+                "Tahun Pembangunan",
+                options=pilihan_tahun,
+                index=(
+                    pilihan_tahun.index(tahun_awal)
+                    if tahun_awal in pilihan_tahun
+                    else 0
+                ),
+                help=(
+                    f"Rentang data pelatihan: "
+                    f"{tahun_min} - {tahun_maks}"
+                ),
+            )
 
-            # Longitude tetap menggunakan input angka
-            else:
+        # ----------------------------------------------------
+        # FITUR LAIN
+        # ----------------------------------------------------
 
-                nilai[f] = st.number_input(
-                    judul,
-                    min_value=float(m["min"]),
-                    max_value=float(m["maks"]),
-                    value=float(m["awal"]),
-                    step=max(
-                        (
-                            float(m["maks"])
-                            - float(m["min"])
-                        ) / 100,
-                        0.001
-                    ),
-                    format="%.2f",
-                    help=(
-                        f"Rentang data pelatihan: "
-                        f"{m['min']:,.2f} - {m['maks']:,.2f}"
-                    ),
-                )
+        else:
 
-    st.write("")
-    st.divider()
+            nilai[f] = st.number_input(
+                judul,
+                min_value=float(m["min"]),
+                max_value=float(m["maks"]),
+                value=float(m["awal"]),
+                step=max(
+                    (
+                        float(m["maks"])
+                        - float(m["min"])
+                    ) / 100,
+                    0.001
+                ),
+                format="%.2f",
+                help=(
+                    f"Rentang data pelatihan: "
+                    f"{m['min']:,.2f} - "
+                    f"{m['maks']:,.2f}"
+                ),
+            )
+
+st.write("")
+st.divider()
+
     kolom_tombol = st.columns([1, 2, 1])
-
 
     with kolom_tombol[1]:
 
@@ -541,33 +551,31 @@ def halaman_analisis():
         ]
 
         if fitur_belum_ada:
-
-
-
-
             st.error(
                 "Masih ada fitur model yang belum diisi: "
                 + ", ".join(fitur_belum_ada)
             )
-
             return
-    # ----------------------------------------------------
-    # PREDIKSI
-    # ----------------------------------------------------
 
-    X = pd.DataFrame([nilai])[fitur]
+        # ----------------------------------------------------
+        # PREDIKSI
+        # ----------------------------------------------------
 
-    X_skala = scaler.transform(X)
+        X = pd.DataFrame([nilai])[fitur]
 
-    klaster = int(model.predict(X_skala)[0])
+        X_skala = scaler.transform(X)
 
-    # Simpan hasil
-    st.session_state.hasil_klaster = klaster
-    st.session_state.nilai_properti = nilai
+        klaster = int(model.predict(X_skala)[0])
 
-    st.session_state.halaman = "hasil"
+        # Simpan hasil
+        st.session_state.hasil_klaster = klaster
+        st.session_state.nilai_properti = nilai
 
-    st.rerun()
+        st.session_state.halaman = "hasil"
+
+        st.rerun()
+
+
 # ============================================================
 # HASIL SEGMENTASI
 # ============================================================
