@@ -458,7 +458,7 @@ def halaman_analisis():
     kolom = st.columns(2)
     
     for i, f in enumerate(fitur_info):
-    if f not in MASUKAN:
+        if f not in MASUKAN:
         continue
 
     m = MASUKAN[f]
