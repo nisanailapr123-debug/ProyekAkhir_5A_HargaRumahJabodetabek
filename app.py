@@ -535,37 +535,39 @@ with kolom_tombol[1]:
     )
 
 if analisis:
- # Pastikan seluruh fitur model tersedia
-fitur_belum_ada = [
-    f for f in fitur
-    if f not in nilai
+
+    # Pastikan seluruh fitur model tersedia
+    fitur_belum_ada = [
+        f for f in fitur
+        if f not in nilai
     ]
 
     if fitur_belum_ada:
-         st.error(
-                "Masih ada fitur model yang belum diisi: "
-                + ", ".join(fitur_belum_ada)
-            )
-    return
 
-# ----------------------------------------------------
-# PREDIKSI
-# ----------------------------------------------------
+        st.error(
+            "Masih ada fitur model yang belum diisi: "
+            + ", ".join(fitur_belum_ada)
+        )
 
-X = pd.DataFrame([nilai])[fitur]
+        return
 
-X_skala = scaler.transform(X)
+    # ----------------------------------------------------
+    # PREDIKSI
+    # ----------------------------------------------------
 
-klaster = int(model.predict(X_skala)[0])
+    X = pd.DataFrame([nilai])[fitur]
 
- # Simpan hasil
-st.session_state.hasil_klaster = klaster
-st.session_state.nilai_properti = nilai
+    X_skala = scaler.transform(X)
 
-st.session_state.halaman = "hasil"
+    klaster = int(model.predict(X_skala)[0])
 
-st.rerun()
+    # Simpan hasil
+    st.session_state.hasil_klaster = klaster
+    st.session_state.nilai_properti = nilai
 
+    st.session_state.halaman = "hasil"
+
+    st.rerun()
 
 # ============================================================
 # HASIL SEGMENTASI
