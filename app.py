@@ -527,45 +527,49 @@ st.write("")
 st.divider()
 kolom_tombol = st.columns([1, 2, 1])
 
-    with kolom_tombol[1]:
+   st.write("")
+st.divider()
 
-        analisis = st.button(
-            "🔍 Analisis Properti",
-            use_container_width=True,
-        )
+kolom_tombol = st.columns([1, 2, 1])
 
-    if analisis:
+with kolom_tombol[1]:
 
-        # Pastikan seluruh fitur model tersedia
-        fitur_belum_ada = [
-            f for f in fitur
-            if f not in nilai
-        ]
+    analisis = st.button(
+        "🔍 Analisis Properti",
+        use_container_width=True,
+    )
 
-        if fitur_belum_ada:
-            st.error(
+if analisis:
+ # Pastikan seluruh fitur model tersedia
+fitur_belum_ada = [
+    f for f in fitur
+    if f not in nilai
+    ]
+
+    if fitur_belum_ada:
+         st.error(
                 "Masih ada fitur model yang belum diisi: "
                 + ", ".join(fitur_belum_ada)
             )
-            return
+    return
 
-        # ----------------------------------------------------
-        # PREDIKSI
-        # ----------------------------------------------------
+# ----------------------------------------------------
+# PREDIKSI
+# ----------------------------------------------------
 
-        X = pd.DataFrame([nilai])[fitur]
+X = pd.DataFrame([nilai])[fitur]
 
-        X_skala = scaler.transform(X)
+X_skala = scaler.transform(X)
 
-        klaster = int(model.predict(X_skala)[0])
+klaster = int(model.predict(X_skala)[0])
 
-        # Simpan hasil
-        st.session_state.hasil_klaster = klaster
-        st.session_state.nilai_properti = nilai
+ # Simpan hasil
+st.session_state.hasil_klaster = klaster
+st.session_state.nilai_properti = nilai
 
-        st.session_state.halaman = "hasil"
+st.session_state.halaman = "hasil"
 
-        st.rerun()
+st.rerun()
 
 
 # ============================================================
