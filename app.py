@@ -456,73 +456,38 @@ def halaman_analisis():
     ]
 
     kolom = st.columns(2)
-for i, f in enumerate(fitur_info):
 
-    if f not in MASUKAN:
-        continue
+    for i, f in enumerate(fitur_info):
 
-    m = MASUKAN[f]
+        if f not in MASUKAN:
+            continue
 
-    judul = (
-        f"{m['label']} ({m['satuan']})"
-        if m["satuan"]
-        else m["label"]
-    )
+        m = MASUKAN[f]
 
-    with kolom[i % 2]:
-
-        # TAHUN PEMBANGUNAN
-        if f == "year_built":
-
-            tahun_min = int(m["min"])
-            tahun_maks = int(m["maks"])
-            tahun_awal = int(m["awal"])
-
-            pilihan_tahun = list(
-                range(
-                    tahun_maks,
-                    tahun_min - 1,
-                    -1
-                )
-            )
-
-            nilai[f] = st.selectbox(
-                "Tahun Pembangunan",
-                options=pilihan_tahun,
-                index=(
-                    pilihan_tahun.index(tahun_awal)
-                    if tahun_awal in pilihan_tahun
-                    else 0
-                ),
-                help=(
-                    f"Rentang data pelatihan: "
-                    f"{tahun_min} - {tahun_maks}"
-                ),
-            )
-
-        # FITUR LAIN
-        else:
-
+        judul = (
+            f"{m['label']} ({m['satuan']})"
+            if m["satuan"]
+            else m["label"]
+        )
+        with kolom[i % 2]:
             nilai[f] = st.number_input(
                 judul,
                 min_value=float(m["min"]),
                 max_value=float(m["maks"]),
                 value=float(m["awal"]),
-                step=max(
-                    (
-                        float(m["maks"])
-                        - float(m["min"])
-                    ) / 100,
-                    0.001
-                ),
+                step=max((float(m["maks"]) - float(m["min"])) / 100, 0.001),
                 format="%.2f",
                 help=(
                     f"Rentang data pelatihan: "
-                    f"{m['min']:,.2f} - "
-                    f"{m['maks']:,.2f}"
+                    f"{m['min']:,.2f} - {m['maks']:,.2f}"
+
                 ),
             )
 
+    st.write("")
+    st.divider()
+
+    kolom_tombol = st.columns([1, 2, 1])
 st.write("")
 st.divider()
 
