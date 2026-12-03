@@ -550,23 +550,23 @@ if analisis:
         )
 return
 
-    # ----------------------------------------------------
-    # PREDIKSI
-    # ----------------------------------------------------
+ # ----------------------------------------------------
+ # PREDIKSI
+ # ----------------------------------------------------
 
-    X = pd.DataFrame([nilai])[fitur]
+X = pd.DataFrame([nilai])[fitur]
 
-    X_skala = scaler.transform(X)
+X_skala = scaler.transform(X)
 
-    klaster = int(model.predict(X_skala)[0])
+klaster = int(model.predict(X_skala)[0])
 
-    # Simpan hasil
-    st.session_state.hasil_klaster = klaster
-    st.session_state.nilai_properti = nilai
+# Simpan hasil
+st.session_state.hasil_klaster = klaster
+st.session_state.nilai_properti = nilai
 
-    st.session_state.halaman = "hasil"
+st.session_state.halaman = "hasil"
 
-    st.rerun()
+st.rerun()
 
 # ============================================================
 # HASIL SEGMENTASI
