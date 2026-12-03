@@ -456,9 +456,9 @@ def halaman_analisis():
     ]
 
     kolom = st.columns(2)
-    
-    for i, f in enumerate(fitur_info):
-        if f not in MASUKAN:
+for i, f in enumerate(fitur_info):
+
+    if f not in MASUKAN:
         continue
 
     m = MASUKAN[f]
@@ -471,11 +471,8 @@ def halaman_analisis():
 
     with kolom[i % 2]:
 
-        # ----------------------------------------------------
         # TAHUN PEMBANGUNAN
-        # ----------------------------------------------------
-        
-    if f == "year_built":
+        if f == "year_built":
 
             tahun_min = int(m["min"])
             tahun_maks = int(m["maks"])
@@ -503,10 +500,7 @@ def halaman_analisis():
                 ),
             )
 
-        # ----------------------------------------------------
         # FITUR LAIN
-        # ----------------------------------------------------
-
         else:
 
             nilai[f] = st.number_input(
